@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>视频生产线方法论 — 张拼拼·XNTJ</title>
+<meta name="description" content="真人长视频后期 4 个核心环节的方法论沉淀：逐字稿提取 / 字幕生产线 / 封面 / 发布文案。基于 12 期实战。">
+<meta property="og:title" content="视频生产线方法论 — 张拼拼·XNTJ">
+<meta property="og:description" content="真人长视频后期 4 个核心环节的方法论沉淀。基于 12 期实战。">
+<style>
+:root {
+  --bg: #FAF8F4;
+  --bg-alt: #F4F1EA;
+  --card: #FFFFFF;
+  --border: #E8E4D9;
+  --border-soft: #F0EDE5;
+  --ink: #1A1A1A;
+  --ink-2: #3C3C3C;
+  --ink-3: #6B6B6B;
+  --ink-4: #9A9A9A;
+  --accent: #C9573D;
+  --accent-soft: #FBEDE8;
+  --info: #2D5BFF;
+  --info-soft: #EAF0FF;
+  --good: #2F8F5F;
+  --good-soft: #E8F5EE;
+  --warn: #B26100;
+  --warn-soft: #FAEFDC;
+  --mono: "SF Mono","JetBrains Mono","Consolas","Cascadia Mono",ui-monospace,monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 32px -16px rgba(40,40,40,0.08);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,0.03);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.005em;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+/* nav */
+nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(250,248,244,0.85);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--border-soft);
+}
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+nav .brand { font-weight: 600; font-size: 14px; letter-spacing: 0.01em; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+nav .brand .dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; }
+nav ul { list-style: none; display: flex; gap: 4px; }
+nav a { color: var(--ink-3); text-decoration: none; font-size: 13px; padding: 8px 12px; border-radius: 999px; transition: all 0.16s ease; }
+nav a:hover { color: var(--ink); background: var(--bg-alt); }
+@media (max-width: 720px) {
+  nav ul { display: none; }
+}
+
+/* hero */
+.hero { padding: 96px 0 64px; }
+.hero .eyebrow { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 24px; font-weight: 500; }
+.hero h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.06; color: var(--ink); margin-bottom: 24px; }
+.hero h1 .light { color: var(--ink-3); font-weight: 400; }
+.hero .sub { font-size: clamp(16px, 2.1vw, 19px); color: var(--ink-3); max-width: 640px; line-height: 1.6; font-weight: 400; }
+.hero .meta { margin-top: 40px; display: flex; gap: 28px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--border-soft); }
+.hero .meta div { font-size: 13px; color: var(--ink-3); }
+.hero .meta strong { color: var(--ink); font-weight: 600; font-feature-settings: "tnum"; }
+
+/* pipeline */
+.pipeline { padding: 32px 0 64px; }
+.pipeline .pipe-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  position: relative;
+}
+.pipeline .pipe-row::before {
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; top: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  z-index: 0;
+}
+.pipe-step {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.pipe-step:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.pipe-step .num { font-family: var(--mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.1em; margin-bottom: 10px; }
+.pipe-step .icon { width: 28px; height: 28px; background: var(--bg-alt); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+.pipe-step .name { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.005em; }
+.pipe-step .desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+@media (max-width: 720px) {
+  .pipeline .pipe-row { grid-template-columns: 1fr 1fr; }
+  .pipeline .pipe-row::before { display: none; }
+}
+
+/* section */
+section.module { padding: 72px 0; border-top: 1px solid var(--border-soft); }
+section.module:nth-of-type(even) { background: var(--bg-alt); }
+.module-head { margin-bottom: 48px; }
+.module-head .num { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 16px; padding: 4px 10px; background: var(--accent-soft); border-radius: 999px; font-weight: 500; }
+.module-head h2 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); margin-bottom: 16px; }
+.module-head .lead { font-size: 17px; color: var(--ink-3); max-width: 720px; line-height: 1.65; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+@media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-soft);
+}
+.card h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 14px; letter-spacing: -0.005em; display: flex; align-items: center; gap: 8px; }
+.card h3 .tag { font-family: var(--mono); font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+.card h3 .tag.why { background: var(--info-soft); color: var(--info); }
+.card h3 .tag.how { background: var(--good-soft); color: var(--good); }
+.card h3 .tag.trap { background: var(--warn-soft); color: var(--warn); }
+.card h3 .tag.qa { background: var(--accent-soft); color: var(--accent); }
+.card p, .card li { color: var(--ink-2); font-size: 14.5px; line-height: 1.72; }
+.card ul, .card ol { margin: 0 0 0 18px; }
+.card ul li, .card ol li { margin-bottom: 8px; }
+.card ul li::marker { color: var(--ink-4); }
+.card ol li::marker { color: var(--accent); font-feature-settings: "tnum"; font-weight: 600; }
+.card .small { font-size: 12.5px; color: var(--ink-4); margin-top: 6px; }
+.card strong { color: var(--ink); font-weight: 600; }
+.card code { font-family: var(--mono); font-size: 12.5px; background: var(--bg-alt); color: var(--ink); padding: 1.5px 6px; border-radius: 4px; }
+
+/* flow blocks */
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+  align-items: center;
+}
+.flow .step {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  background: var(--bg-alt);
+  color: var(--ink-2);
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+}
+.flow .step.hi { background: var(--accent-soft); color: var(--accent); border-color: rgba(201,87,61,0.18); font-weight: 600; }
+.flow .arrow { color: var(--ink-4); font-size: 12px; }
+
+/* param table */
+table.params {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0 4px;
+  font-size: 13.5px;
+}
+table.params th, table.params td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+table.params th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+  font-weight: 600;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+}
+table.params td.k { font-family: var(--mono); font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+table.params td.v { color: var(--ink-2); }
+table.params tr:last-child td { border-bottom: none; }
+
+/* callout */
+.callout {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  padding: 14px 18px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 18px 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.callout strong { color: var(--ink); }
+.callout.good { border-color: var(--good); background: var(--good-soft); }
+.callout.info { border-color: var(--info); background: var(--info-soft); }
+.callout .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); font-weight: 600; display: block; margin-bottom: 4px; }
+.callout.good .label { color: var(--good); }
+.callout.info .label { color: var(--info); }
+
+/* hotwords chip */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.chip {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--bg-alt);
+  color: var(--ink-2);
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+}
+.chip.group { background: var(--card); color: var(--ink-4); font-weight: 600; }
+
+/* full-width */
+.full { grid-column: 1 / -1; }
+
+/* platform compare */
+.platform {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 720px) { .platform { grid-template-columns: 1fr; } }
+.platform .col {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.platform .col h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.platform .col h4 .badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-4);
+  letter-spacing: 0.08em;
+  background: var(--bg-alt);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.platform .col .tag-row { display: flex; gap: 4px; margin: 8px 0 14px; flex-wrap: wrap; }
+.platform .col .tag-row span { font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: var(--bg-alt); color: var(--ink-3); font-family: var(--mono); }
+.platform .col dl { font-size: 13px; }
+.platform .col dl dt { font-weight: 600; color: var(--ink); margin: 10px 0 2px; font-size: 12.5px; }
+.platform .col dl dd { color: var(--ink-2); margin: 0; line-height: 1.6; }
+
+/* metric */
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.metric:last-child { border-bottom: none; }
+.metric .v { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--ink); font-feature-settings: "tnum"; }
+.metric .v.accent { color: var(--accent); }
+.metric .k { font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+
+/* cover layout demo */
+.cover-demo {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+}
+@media (max-width: 640px) { .cover-demo { grid-template-columns: 1fr; } }
+.cover-demo .mock {
+  aspect-ratio: 3/4;
+  background: linear-gradient(160deg, #4b5970 0%, #2a3142 100%);
+  position: relative;
+  padding: 14px;
+  font-size: 9px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cover-demo .mock .b1 { background: var(--accent); padding: 4px 9px; border-radius: 999px; font-weight: 700; font-size: 9px; align-self: flex-start; letter-spacing: 0.04em; }
+.cover-demo .mock .b2 { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -0.02em; }
+.cover-demo .mock .b3 { font-size: 10px; color: rgba(255,255,255,0.7); letter-spacing: 0.02em; }
+.cover-demo .meta { padding: 20px 24px; font-size: 13px; color: var(--ink-2); }
+.cover-demo .meta h4 { font-size: 12px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 600; }
+.cover-demo .meta dl dt { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-top: 8px; }
+.cover-demo .meta dl dd { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+
+/* footer */
+footer {
+  padding: 80px 0 64px;
+  border-top: 1px solid var(--border-soft);
+  text-align: center;
+  background: var(--bg);
+}
+footer .who { font-size: 13px; color: var(--ink-3); line-height: 1.7; max-width: 540px; margin: 0 auto; }
+footer .who strong { color: var(--ink); font-weight: 600; }
+footer .who .sig { margin-top: 32px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid var(--border-soft); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 12.5px; font-weight: 500; }
+footer .who .sig .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+footer .copy { margin-top: 32px; font-size: 11.5px; color: var(--ink-4); letter-spacing: 0.04em; }
+
+/* anchor offset for sticky nav */
+section[id] { scroll-margin-top: 72px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>张拼拼·XNTJ &middot; 方法论</div>
+    <ul>
+      <li><a href="#asr">逐字稿</a></li>
+      <li><a href="#subtitle">字幕</a></li>
+      <li><a href="#cover">封面</a></li>
+      <li><a href="#publish">发布</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">视频生产线 · METHODOLOGY · 2026.05</div>
+    <h1>四个环节，<br><span class="light">把视频从素材带到平台。</span></h1>
+    <p class="sub">真人长视频后期的方法论沉淀。逐字稿提取、字幕生产、封面设计、发布文案 —— 每一步都是 12 期实战踩坑迭代出来的工程化流程，不是教科书。</p>
+    <div class="meta">
+      <div>系列 · <strong>12 期已发布</strong></div>
+      <div>沉淀周期 · <strong>2 个月</strong></div>
+      <div>单集出片 · <strong>3 分钟字幕烧录</strong></div>
+      <div>覆盖平台 · <strong>视频号 / 抖音 / 小红书</strong></div>
+    </div>
+  </div>
+</header>
+
+<section class="pipeline">
+  <div class="wrap">
+    <div class="pipe-row">
+      <div class="pipe-step">
+        <div class="num">01 / SOURCE</div>
+        <div class="icon">A</div>
+        <div class="name">逐字稿提取</div>
+        <div class="desc">把音频精准转 SRT，作为字幕和文案的源头</div>
+      </div>
+      <div class="pipe-step">
+        <div class="num">02 / RENDER</div>
+        <div class="icon">B</div>
+        <div class="name">字幕生产线</div>
+        <div class="desc">中英双语 PIL 渲染 + 并发烧录，3 分钟出片</div>
+      </div>
+      <div class="pipe-step">
+        <div class="num">03 / VISUAL</div>
+        <div class="icon">C</div>
+        <div class="name">封面方法论</div>
+        <div class="desc">4 比例一键出齐，badge + 主标 + 副标的三件套</div>
+      </div>
+      <div class="pipe-step">
+        <div class="num">04 / SHIP</div>
+        <div class="icon">D</div>
+        <div class="name">发布文案</div>
+        <div class="desc">三平台字段差异 + 视频号字数铁律</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== § 01 ASR ============== -->
+<section class="module" id="asr">
+  <div class="wrap">
+    <div class="module-head">
+      <span class="num">§ 01 — TRANSCRIPT</span>
+      <h2>逐字稿提取</h2>
+      <p class="lead">把录制好的音频转成精准 SRT。这是整个后期的源头 —— 字幕来自它，发布文案的金句也来自它。一个错的时间码会让后面所有环节崩盘，所以前置的 QA 比省事更重要。</p>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <h3><span class="tag why">WHY</span>为什么不一口气整段 ASR</h3>
+        <p>Gemini 2.5 Pro 在 5 分钟以上的整段音频上，偶尔会把短句分配 30–50 秒时间码。这种「<strong>stretch bug</strong>」会让后续所有字幕累积偏移，最末字幕的 end 会超出视频实际时长。</p>
+        <p class="small">EP0008（519 秒）实测：SRT #7+#8 占了 53 秒（实际说话约 5 秒），末尾字幕 end = 9:39，但视频只到 8:39 → ffmpeg 烧录 dur=-8.6s 直接报错。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>切段 ASR · 推荐方案</h3>
+        <ol>
+          <li>抽音频 <code>mp3 16kHz mono</code></li>
+          <li>切成 ≤ 3 分钟的段落（gap 落在停顿处）</li>
+          <li>每段独立 ASR，prompt 写死「音频时长 N 秒，时间码不得超过」</li>
+          <li>合并时按段偏移叠加时间码</li>
+        </ol>
+        <div class="callout good">
+          <span class="label">RESULT</span>
+          每段独立，时间码不会累积错乱。任何一段出 bug 只影响那一段，重做成本可控。
+        </div>
+      </div>
+
+      <div class="card full">
+        <h3><span class="tag how">HOW</span>HOTWORDS — 把本期产品名喂给 ASR</h3>
+        <p>ASR 默认词典认不出新模型 / 工具名，会拼成「C dance」「Sora 2」「Vio」这种荒诞错字。每期录前 30 秒过一遍本期 transcript 里出现的具体产品 / 模型 / 概念名，喂进 prompt 作为 HOTWORDS。</p>
+
+        <div class="chips" style="margin-top:18px">
+          <span class="chip group">AI 工具</span>
+          <span class="chip">Seedance 2.0</span>
+          <span class="chip">GPT image</span>
+          <span class="chip">Nano Banana</span>
+          <span class="chip">Sora</span>
+          <span class="chip">Veo</span>
+          <span class="chip">NotebookLM</span>
+          <span class="chip">Cursor</span>
+          <span class="chip">Claude Code</span>
+        </div>
+        <div class="chips">
+          <span class="chip group">模型公司</span>
+          <span class="chip">OpenAI</span>
+          <span class="chip">Anthropic</span>
+          <span class="chip">Google</span>
+          <span class="chip">字节跳动</span>
+          <span class="chip">火山引擎</span>
+          <span class="chip">MiniMax</span>
+          <span class="chip">DeepSeek</span>
+        </div>
+        <div class="chips">
+          <span class="chip group">AI 概念</span>
+          <span class="chip">SOP</span>
+          <span class="chip">API</span>
+          <span class="chip">prompt</span>
+          <span class="chip">token</span>
+          <span class="chip">RAG</span>
+          <span class="chip">Agent</span>
+          <span class="chip">MCP</span>
+          <span class="chip">Memory</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag qa">QA GATE 1</span>ASR 输出验证</h3>
+        <p>ASR 出 SRT 立刻跑这四条检查，任何一条挂掉就 abort，不进入下游：</p>
+        <ul>
+          <li>每条 duration <code>≤ 10s</code>（超过即 stretch bug）</li>
+          <li><code>end_ms ≤ 视频时长</code>（超出即错乱）</li>
+          <li>相邻字幕不重叠</li>
+          <li>编号连续递增</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag trap">TRAP</span>parse_ts 的隐蔽坑</h3>
+        <p>判断时间码第三段是「秒」还是「毫秒」时，用 <strong>字符串长度</strong> <code>len(c_str) == 3</code>，不能用 <strong>数值</strong> <code>int(c) &gt;= 100</code>。</p>
+        <p class="small">原因：Gemini 输出 <code>"018"</code> 长度是 3（毫秒），但 int 是 18（&lt; 100）会被误判为秒。这类「前导 0 三位数」在 Gemini 输出中很常见。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============== § 02 字幕 ============== -->
+<section class="module" id="subtitle">
+  <div class="wrap">
+    <div class="module-head">
+      <span class="num">§ 02 — SUBTITLE</span>
+      <h2>字幕生产线 v3</h2>
+      <p class="lead">不用 ASS / libass。改用 PIL 渲染圆角半透明 PNG，再 ffmpeg overlay 叠加。原因是 libass 的半透明 box alpha 不生效、不支持圆角、中英文双行会变成两个 box 中间有间隙。PIL 路线一次出齐，干净。</p>
+    </div>
+
+    <div class="card full" style="margin-bottom: 20px">
+      <h3>七步标准流程</h3>
+      <div class="flow">
+        <span class="step">抽音频</span><span class="arrow">→</span>
+        <span class="step hi">切段 ASR</span><span class="arrow">→</span>
+        <span class="step">fix_srt</span><span class="arrow">→</span>
+        <span class="step">split_long_srt</span><span class="arrow">→</span>
+        <span class="step">translate</span><span class="arrow">→</span>
+        <span class="step">sync_timecodes</span><span class="arrow">→</span>
+        <span class="step">shift_orphan_particles</span><span class="arrow">→</span>
+        <span class="step hi">PIL 渲染 + overlay</span>
+      </div>
+      <p class="small">v3 是 EP0010 迭代后的版本。三类反模式（中文之间空格 / 词中间断 / 专有名词错）在 v3 里全部被处理掉。</p>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>中文断行词典</h3>
+        <p>按字符数硬切会把复合词拆开（「人工 | 智能」「火山 | 引擎」）。维护一份 <code>CN_NO_BREAK_WORDS</code> 词典做保护，新期遇到新词组就加。</p>
+        <div class="chips" style="margin-top:14px">
+          <span class="chip">一步一步</span>
+          <span class="chip">最佳实践</span>
+          <span class="chip">一镜到底</span>
+          <span class="chip">管理层</span>
+          <span class="chip">几百万</span>
+          <span class="chip">分镜头</span>
+          <span class="chip">字节跳动</span>
+          <span class="chip">火山引擎</span>
+          <span class="chip">视频号</span>
+        </div>
+        <div class="callout info" style="margin-top:18px">
+          <span class="label">RULE</span>
+          merge 短尾时：<strong>中-中</strong>用紧拼（无分隔符），<strong>中-英 / 英-英</strong>用空格。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>承接字迁移 (shift_orphan_particles)</h3>
+        <p>split 后会产生大量「X | 的 Y」被拆开（「GPT image2」+「的模型...」）。把 <strong>承接字开头</strong>的下一条首字迁到上一条末尾，时间码不变，只重烧录。</p>
+        <p style="margin-top:10px"><code>ORPHAN_FIRST = 的了是嘛吧呀哦啦么个些种件儿之乎也已</code></p>
+        <p class="small">约束：迁后上条 visual_len ≤ 16；时间 gap &lt; 1500ms。EP0010 一次性迁了 18 条断点。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>PIL 渲染关键参数</h3>
+        <table class="params">
+          <tr><td class="k">ZH_FONT</td><td class="v">Noto Sans CJK SC VF · weight 900 (Black)</td></tr>
+          <tr><td class="k">EN_FONT</td><td class="v">Arial Bold</td></tr>
+          <tr><td class="k">ZH_SIZE</td><td class="v">120 (2160 宽 / 12 字单行)</td></tr>
+          <tr><td class="k">EN_SIZE</td><td class="v">84</td></tr>
+          <tr><td class="k">LETTER_SPACING</td><td class="v">4</td></tr>
+          <tr><td class="k">BOX_RADIUS</td><td class="v">24</td></tr>
+          <tr><td class="k">BOX_ALPHA</td><td class="v">0xA0 · 37% 不透明黑</td></tr>
+          <tr><td class="k">BOTTOM_MARGIN</td><td class="v">2300px (2160×3840 视频)</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag trap">TRAP</span>OOM + CloudDrive 抢 I/O</h3>
+        <p><strong>BATCH_SIZE = 60</strong> 是甜区，超过就 OOM。451 条字幕一口气 overlay 直接 <code>Cannot allocate memory: -12</code>。</p>
+        <p style="margin-top:10px">中间 stage_N.mp4（400MB+）写在 CloudDrive 上，云同步开始上传，第 2 批写入慢 5–10 倍。EP0006 第 1 批 6 分钟 vs 第 2 批 30+ 分钟，被这个坑过一次。</p>
+        <div class="callout">
+          <span class="label">FIX</span>
+          全流程在本地盘 cache 跑，最后 cp 成片回 CloudDrive。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag qa">QA GATE 3</span>烧录前 SRT 验证（最后防线）</h3>
+        <p>烧录脚本 <code>parse_srt</code> 之后、ffmpeg 之前，对中英字幕都跑：</p>
+        <ul>
+          <li>duration ≤ 10s</li>
+          <li>end_ms ≤ 视频时长</li>
+          <li>相邻不重叠</li>
+        </ul>
+        <p>任一失败 <code>sys.exit("字幕 QA 不通过")</code>，不进入烧录。</p>
+        <p class="small">字幕 bug 会「静默上线」—— ffmpeg PNG overlay 不验证时间码，错位/重叠都不会报错。所以 3 道 QA 缺一不可：Gate 1 抓 ASR、Gate 2 强制英文时间码对齐中文、Gate 3 烧录前最后兜底。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>并发烧录提速 11.5×</h3>
+        <p>把视频按字幕条数均分 5 段，段边界落在字幕间隙（前一条结束 + 后一条开始 的中点），用 <code>ProcessPoolExecutor</code> 并发烧录，最后 concat demuxer 合并。</p>
+        <div style="margin-top: 16px">
+          <div class="metric"><span class="v accent">3 分钟</span><span class="k">EP0007 实测 · 8:59 视频 / 288 条字幕</span></div>
+          <div class="metric"><span class="v">11.5×</span><span class="k">对比 EP0006 串行 34 分钟</span></div>
+          <div class="metric"><span class="v">4 worker</span><span class="k">AMD Radeon 890M iGPU + h264_amf 甜区</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============== § 03 封面 ============== -->
+<section class="module" id="cover">
+  <div class="wrap">
+    <div class="module-head">
+      <span class="num">§ 03 — COVER</span>
+      <h2>封面方法论</h2>
+      <p class="lead">封面是 CTR 的咽喉。视频内容再好，封面没扣住三秒就过去了。这一套结构经过 EP0006 到 EP0012 七期迭代，已经是一个可工程化的「填配置即出齐 4 比例」的脚本。</p>
+    </div>
+
+    <div class="cover-demo" style="margin-bottom: 20px">
+      <div class="mock">
+        <div class="b1">800 装一次 · 500 卸一次</div>
+        <div>
+          <div class="b2">龙虾病毒</div>
+          <div class="b3" style="margin-top:6px">一代人有一代人的鸡蛋要领</div>
+        </div>
+      </div>
+      <div class="meta">
+        <h4>三件套结构</h4>
+        <p>每张封面 = badge + 主标 + 副标 + Gemini 水彩背景 + PIL 文字叠层。每个元素位置按 height 比例算，4 个比例一套配置批量出。</p>
+        <dl>
+          <dt>BADGE</dt><dd>红色钩子，数字 / 痛点 / 反差源</dd>
+          <dt>主标</dt><dd>2–4 字主题词，强名词当主语</dd>
+          <dt>副标</dt><dd>一句点睛，「一个广告人 + 动作」</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>4 比例 · 一键出齐</h3>
+        <table class="params">
+          <tr><th>比例</th><th>尺寸</th><th>用于</th></tr>
+          <tr><td class="k">3:4</td><td class="v">1080×1440</td><td class="v">小红书 / 视频号缩略图</td></tr>
+          <tr><td class="k">9:16</td><td class="v">1080×1920</td><td class="v">抖音竖版 / 视频号全屏</td></tr>
+          <tr><td class="k">16:9</td><td class="v">1920×1080</td><td class="v">YouTube / B站 / 抖音横版</td></tr>
+          <tr><td class="k">4:3</td><td class="v">1440×1080</td><td class="v">备用 / 横版紧凑场景</td></tr>
+        </table>
+        <p class="small" style="margin-top:12px">脚本每期复制改文案 + 主题元素 prompt 即可。一次跑约 90 秒出 4 张。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag how">HOW</span>PIL 叠层布局（按 height 比例）</h3>
+        <table class="params">
+          <tr><th>元素</th><th>vertical</th><th>horizontal</th></tr>
+          <tr><td class="k">title_size</td><td class="v">0.125 × h</td><td class="v">0.16 × h</td></tr>
+          <tr><td class="k">sub_size</td><td class="v">0.039 × h</td><td class="v">0.052 × h</td></tr>
+          <tr><td class="k">badge_size</td><td class="v">0.036 × h</td><td class="v">0.048 × h</td></tr>
+          <tr><td class="k">title_y</td><td class="v">0.71 × h</td><td class="v">0.71 × h</td></tr>
+          <tr><td class="k">sub_y</td><td class="v">0.84 × h</td><td class="v">0.84 × h</td></tr>
+          <tr><td class="k">badge_y</td><td class="v">0.055 × h</td><td class="v">0.055 × h</td></tr>
+        </table>
+        <p class="small" style="margin-top:12px">所有数字按高度算，4 个比例自动适配。</p>
+      </div>
+
+      <div class="card full">
+        <h3><span class="tag qa">RULES</span>文案修辞铁律 · 三条</h3>
+        <ol>
+          <li><strong>主标用强名词当主语</strong> —— Claude Code / 千问 / Gemini / Sora / Veo / Cursor。不用「不会写代码」「我什么都不懂」这类反差自谦句式（EP0011 已经用过一次，重复就是修辞失效）。</li>
+          <li><strong>副标格式：「一个广告人 + 动作短语」</strong> —— EP0012「一个广告人 全程让 AI 写代码」/ EP0011「一个广告人 从 0 跑通产品的完整思路」。这是 IP 暗号，每期保留同一句法。</li>
+          <li><strong>每期只保留 transcript 真说过的方法论暗示</strong> —— 不凭印象编造。封面是诚信契约，看封面进来的人期待对得上视频内容。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag trap">TRAP</span>真人脸 · 三道防线</h3>
+        <p>AI 美化真人脸的失真是 IP 灭顶之灾。脸不像本人 = 账号信任崩塌。</p>
+        <ol style="margin-top:10px">
+          <li><strong>禁字列表</strong>：prompt 严禁脸型形容词 (LEAN / sharp / cheekbones / chiseled)</li>
+          <li><strong>每比例 3 候选</strong>：同一 prompt 跑 3 次取最像</li>
+          <li><strong>Gemini Flash 评分挑</strong>：自动对比参考图打分，分数最高的胜出</li>
+        </ol>
+        <p class="small">EP0010 教训：发型也不能武断描述（避用 "buzzed / crew cut"），直接参考真人头像复制。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag trap">TRAP</span>反模式</h3>
+        <ul>
+          <li>❌ 黄色巨字 + 黑描边粗黑体（YouTube thumbnail 暴力风）</li>
+          <li>❌ 多元素装饰堆砌（DNA / 心脏 / 大脑 / 神经网络全有）</li>
+          <li>❌ 高饱和大色块（违反灰阶为基）</li>
+          <li>❌ 主标关键词被划掉 / 打码（应该突出，不是弱化）</li>
+          <li>❌ 装饰性英文 Caption（"ARCHIVE 2015" 含义不清）</li>
+          <li>❌ AI 美化真人写实风</li>
+          <li>❌ 字体被竖版 9:16 拉宽（Nano Banana 已知 bug，必须 PIL 后处理）</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============== § 04 发布 ============== -->
+<section class="module" id="publish">
+  <div class="wrap">
+    <div class="module-head">
+      <span class="num">§ 04 — PUBLISH</span>
+      <h2>发布文案</h2>
+      <p class="lead">三个平台，三套字段规则，三种算法逻辑。同一个视频不能套同一份文案 —— 视频号「描述+标签合一」、抖音「标题独立」、小红书「话题写正文末」。下面是字段级速查表。</p>
+    </div>
+
+    <div class="platform">
+
+      <div class="col">
+        <h4>视频号<span class="badge">XNTJ 主战场</span></h4>
+        <div class="tag-row"><span>社交推荐 → 平台推荐</span></div>
+        <dl>
+          <dt>短标题</dt><dd>≤ 16 字，不能有特殊符号（<code>|</code>/<code>｜</code>不行），可用汉字「丨」(U+4E28) 替代竖线。仅允许 《》""：+？%°</dd>
+          <dt>描述 + 标签</dt><dd>合计 ≤ 100 字（长视频 &gt;1 分钟），写在同一段。标签接在描述末尾。</dd>
+          <dt>标签</dt><dd>2–5 个，<code>#</code> 开头，空格分隔。大流量词 + 精准长尾混搭。</dd>
+          <dt>填写顺序</dt><dd>描述+标签 → 短标题 → 首评</dd>
+          <dt>描述策略</dt><dd>写核心信息点 / 悬念，不写完整句子</dd>
+        </dl>
+      </div>
+
+      <div class="col">
+        <h4>抖音<span class="badge">完播流</span></h4>
+        <div class="tag-row"><span>钩子优先</span></div>
+        <dl>
+          <dt>标题</dt><dd>独立字段，钩子放最前。建议前 10 字带数字 / 具体动作。</dd>
+          <dt>描述 + 标签</dt><dd>合一字段，描述末尾跟 <code>#标签</code></dd>
+          <dt>填写顺序</dt><dd>标题 → 描述+标签</dd>
+        </dl>
+      </div>
+
+      <div class="col">
+        <h4>小红书<span class="badge">搜索流</span></h4>
+        <div class="tag-row"><span>话题写正文末</span></div>
+        <dl>
+          <dt>标题</dt><dd>独立字段，可用 emoji 增加视觉</dd>
+          <dt>描述</dt><dd>含话题标签 <code>#xxx</code>，直接写在正文末尾</dd>
+          <dt>填写顺序</dt><dd>标题 → 描述（含标签）</dd>
+        </dl>
+      </div>
+
+    </div>
+
+    <div class="grid-2" style="margin-top: 28px">
+
+      <div class="card">
+        <h3><span class="tag info" style="background:var(--info-soft); color:var(--info)">算法</span>视频号推荐机制</h3>
+        <ol>
+          <li><strong>社交推荐 → 平台推荐</strong>：先在你的关系链小范围测，完播率达标才进推荐池</li>
+          <li><strong>前 3 秒决定留存</strong>：标题 + 封面决定点击，开头 3 秒决定完播</li>
+          <li><strong>发布后 2 小时是黄金期</strong>：互动数据决定是否进入更大推荐池</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3><span class="tag trap">RISK</span>平台风控 · AI 内容</h3>
+        <ul>
+          <li>日常 AI 内容自动检测不会拦，正常发正常推</li>
+          <li>大火视频触发人工审 → 被标记 AI 生成 → 限制广告投放</li>
+          <li>自然推荐流量<strong>不受影响</strong>（EP0001 大火验证）</li>
+        </ul>
+        <p class="small" style="margin-top:8px">结论：生产流程不用改，广告策略需要适配。</p>
+      </div>
+
+      <div class="card full">
+        <h3><span class="tag good" style="background:var(--good-soft); color:var(--good)">REAL</span>视频号文案样例（EP0001）</h3>
+        <table class="params">
+          <tr><td class="k">短标题</td><td class="v">翻完源码后我劝你别养虾了</td></tr>
+          <tr><td class="k">描述</td><td class="v">翻完 OpenClaw 整套源码 所谓灵魂就是角色扮演 创始人跑了 1184 个恶意插件入侵 花钱养虾不如直连大脑 全程 Claude Code 制作</td></tr>
+          <tr><td class="k">标签</td><td class="v">#AI智能体 #ClaudeCode #别养虾了 #AI编程 #科技认知</td></tr>
+        </table>
+        <p class="small" style="margin-top:12px">短标题 13 字 / 描述 + 标签合计 87 字 · 标签 5 个混搭 · 描述全程信息点不完整句子。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="who">
+      <strong>张拼拼·XNTJ</strong> · 视频号<br>
+      🐧 2 进 2 出 / 17 年跨 7 个行业 / 一人公司副业 8 年 / 40 岁 All in AI<br>
+      XNTJ.AI 拥抱智序创始人 · 科技认知升级 × 真人长视频
+      <br>
+      <span class="sig"><span class="dot"></span>方法论持续迭代 · 基于 12 期实战</span>
+    </div>
+    <div class="copy">© 2026 · 本页可自由分享 · 由 Claude Code 生成</div>
+  </div>
+</footer>
+
+</body>
+</html>
