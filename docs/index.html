@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>live-video-postprod · Long-form video post-production line skill</title>
+<meta name="description" content="live-video-postprod is a Claude Code / Agent skill: record a long talking-head video, hand it one sentence, and it runs the whole post-production line — transcript → fix → translate → bilingual burn-in → cover → publish copy. Segmented ASR, PIL rendering, three QA gates, four-ratio covers, per-platform copy cheat sheet.">
+<link rel="canonical" href="https://xntj-ai.github.io/live-video-postprod/">
+<link rel="alternate" hreflang="en" href="https://xntj-ai.github.io/live-video-postprod/">
+<link rel="alternate" hreflang="zh-Hans" href="https://xntj-ai.github.io/live-video-postprod/index.zh.html">
+<link rel="alternate" hreflang="x-default" href="https://xntj-ai.github.io/live-video-postprod/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="live-video-postprod · Long-form video post-production line skill">
+<meta property="og:description" content="Record a long talking-head video, hand it one sentence, and the whole post-production line runs itself — transcript → subtitles → cover → publish copy. A Claude Code / Agent skill.">
+<meta property="og:locale" content="en_US">
+<style>
+:root{
+  --bg:#FAF8F4; --surf:#FFFFFF; --line:#ECE6DC; --line2:#E2DACB;
+  --ink:#2A2722; --ink2:#6B6356; --mut:#9A9082;
+  --gold:#C8922E; --gold2:#F0B24A; --jade:#1f6f5c; --terra:#B4502E; --blue:#3E6B8C;
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,system-ui,sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 28px 90px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:740;font-size:16px;letter-spacing:-.2px}
+.brand .tag{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--gold);
+  background:#FAF1DF;border:1px solid #EBD9B6;padding:2px 9px;border-radius:20px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:16px;font-size:13.5px;color:var(--ink2)}
+.nav .lang{color:var(--mut)} .nav .lang b{color:var(--ink)}
+
+/* hero */
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--gold);font-weight:700;text-transform:uppercase}
+h1{font-size:38px;line-height:1.18;letter-spacing:-.6px;margin:14px 0 12px;font-weight:790}
+.lead{color:var(--ink2);font-size:17px;max-width:760px;margin:0}
+.intro{color:var(--ink2);font-size:15.5px;max-width:800px;margin:18px 0 0}
+
+h2{font-size:23px;letter-spacing:-.3px;margin:62px 0 6px;font-weight:730;display:flex;align-items:center;gap:11px}
+h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+.sub{color:var(--ink2);font-size:14.5px;margin:0 0 4px}
+.note{color:var(--mut);font-size:13px;margin-top:12px;line-height:1.6}
+b{font-weight:680}
+code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+  background:#F3EEE5;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--terra)}
+
+/* pipeline flow */
+.flow{display:flex;align-items:stretch;gap:10px;margin-top:26px;flex-wrap:wrap}
+.fstep{flex:1;min-width:158px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 17px;position:relative;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.fstep .fk{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.fstep h4{margin:8px 0 6px;font-size:15.5px;font-weight:730;letter-spacing:-.2px}
+.fstep p{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
+.fstep.fin{border-color:#E6C98A;background:linear-gradient(180deg,#FFFDF8,#FFF)}
+.fstep.fin .fk{color:var(--gold)}
+.farr{display:flex;align-items:center;color:#CDB892;font-size:22px;font-weight:400;flex:none;padding:0 2px}
+@media(max-width:720px){.farr{transform:rotate(90deg);align-self:center;padding:3px 0}.fstep{min-width:100%}.flow{flex-direction:column}}
+
+/* shapes */
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.shape{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px 18px;text-align:center;
+  box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.shape svg{display:block;margin:0 auto 14px}
+.shape .sn{font-size:15px;font-weight:730} .shape .se{font-size:12.5px;color:var(--mut);letter-spacing:.5px}
+.shape p{margin:8px 0 0;font-size:13px;color:var(--ink2);line-height:1.55}
+.variants{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.vchip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);
+  background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.vdot{width:10px;height:10px;border-radius:50%;flex:none}
+@media(max-width:720px){.shapes{grid-template-columns:1fr}}
+
+/* architecture */
+.arch{margin-top:24px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;
+  box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.archcdn{max-width:360px;margin:0 auto;text-align:center;border:1px dashed var(--line2);border-radius:12px;
+  padding:11px 14px;font-size:13px;color:var(--ink2);background:#FBF8F2}
+.archcdn b{color:var(--ink)}
+.archpipe{width:1px;height:26px;background:var(--line2);margin:0 auto;position:relative}
+.archpipe::after{content:"▼";position:absolute;left:-6px;bottom:-4px;color:#CDB892;font-size:11px}
+.archfile{border:1.5px solid var(--gold);border-radius:14px;padding:8px 8px 14px;background:#FFFDF8;max-width:560px;margin:0 auto;position:relative}
+.archfile .ft{display:inline-block;font-size:12px;font-weight:720;color:var(--gold);background:#FFFDF8;
+  padding:0 10px;position:relative;top:-18px;left:8px;letter-spacing:.3px}
+.archrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-6px;padding:0 8px}
+.archbox{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.archbox .bk{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.archbox h4{margin:5px 0 4px;font-size:14px;font-weight:720} .archbox p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.archnote{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.anote{font-size:12.5px;color:var(--jade);background:#E3EFE9;border:1px solid #CDE5DB;border-radius:20px;padding:4px 13px;font-weight:600}
+@media(max-width:720px){.archrow{grid-template-columns:1fr}}
+
+/* feature cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+.card h3{margin:0 0 8px;font-size:16.5px;font-weight:730;letter-spacing:-.2px}
+.card p{margin:0;color:var(--ink2);font-size:14px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+
+/* two panels */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px;align-items:start}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.panel .pk{font-size:11.5px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+.panel.ok .pk{color:var(--jade)} .panel.no .pk{color:var(--terra)}
+.panel h3{margin:6px 0 0;font-size:16px;font-weight:730}
+.panel ul{margin:12px 0 0;padding-left:18px;color:var(--ink2);font-size:14px} .panel li{margin:6px 0}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+
+/* quick start */
+.steps{counter-reset:s;margin-top:24px;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;background:var(--surf);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.step::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;
+  background:#FAF1DF;border:1px solid #EBD9B6;color:var(--gold);font-weight:760;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+.step>div{min-width:0} .step h4{margin:2px 0 4px;font-size:15px;font-weight:720} .step p{margin:0;font-size:13.5px;color:var(--ink2)}
+pre{background:#2A2722;color:#F3EEE5;border-radius:10px;padding:13px 15px;overflow-x:auto;font-size:12.5px;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;line-height:1.6;margin:8px 0 0}
+
+footer{margin-top:74px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:22px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink2)}
+</style></head><body><div class="wrap">
+
+<div class="topbar">
+  <div class="brand">live-video-postprod <span class="tag">Claude Code Skill</span></div>
+  <div class="nav">
+    <span class="lang"><b>English</b> · <a href="./index.zh.html">中文</a></span>
+    <a href="https://github.com/xntj-ai/live-video-postprod">GitHub ↗</a>
+  </div>
+</div>
+
+<div class="kicker">Long-form post-production · One sentence to finish</div>
+<h1>Record it, then hand the<br>whole edit over in one line</h1>
+<p class="lead">live-video-postprod is a Claude Code / Agent skill. Drop a 5–20 minute talking-head video into the chat and it runs <b>four stages in order</b> by this playbook — transcript → subtitle line → cover → publish copy — emitting a burned-in Chinese-English video, four-ratio covers, and per-platform publish copy on its own.</p>
+<p class="intro">It is a <b>methodology, not a black box</b> — every rule in <a href="https://github.com/xntj-ai/live-video-postprod/blob/main/SKILL.md">SKILL.md</a> maps to a specific bug that was hit once for real and then engineered out. ASR runs in segments (to contain the stretch bug), subtitles use PIL not libass, covers gate on real-face likeness, publish copy is split per platform. Three QA gates bracket the fragile middle, and parallel burn-in turns a 34-minute serial pass into 3 minutes. You record; finishing is the same as recording.</p>
+
+<h2><span class="dot"></span>The post-production line</h2>
+<p class="sub">From footage to platform — six visible stages on one line; the middle three are a continuous subtitle pass internally.</p>
+<div class="flow">
+  <div class="fstep"><div class="fk">01 · ASR</div><h4>Segmented ASR</h4><p>Audio cut into ≤ 3-min chunks, transcribed independently for accurate timecodes; the stretch bug stays local.</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">02 · Fix</div><h4>Subtitle fix-up</h4><p>HOTWORDS correct product / model names; <code>fix_srt</code> repairs typos, line breaks, orphan particles.</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">03 · Translate</div><h4>Translate &amp; align</h4><p>Translate to English, then force-align to source timecodes so CN/EN stay one-to-one.</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">04 · Burn-in</div><h4>Bilingual burn-in</h4><p>PIL renders rounded two-line subtitles; the video is split at gaps and burned in parallel.</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">05 · Cover</div><h4>Four-ratio covers</h4><p>badge + headline + subhead; 3:4 / 9:16 / 16:9 / 4:3 from one config.</p></div>
+  <div class="farr">→</div>
+  <div class="fstep fin"><div class="fk">06 · Publish</div><h4>Publish copy</h4><p>Three-platform field cheat sheet, output as <code>publish.html</code> for your review.</p></div>
+</div>
+<p class="note">Three QA gates bracket the middle: Gate 1 after ASR, Gate 2 at translation alignment, Gate 3 before burn-in — any failure aborts, so a bad timecode never reaches the burn.</p>
+
+<h2><span class="dot"></span>What each stage emits</h2>
+<p class="sub">Every stage's output is the contract for the next.</p>
+<div class="shapes">
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="6" y="10" width="120" height="42" rx="8" fill="#fff" stroke="#3E6B8C" stroke-width="1.6"/><line x1="20" y1="24" x2="112" y2="24" stroke="#3E6B8C" stroke-width="2" opacity=".5"/><line x1="20" y1="32" x2="92" y2="32" stroke="#3E6B8C" stroke-width="2" opacity=".5"/><line x1="20" y1="40" x2="104" y2="40" stroke="#3E6B8C" stroke-width="2" opacity=".5"/></svg>
+    <div class="sn">Transcript <span class="se">ep_zh_split.srt</span></div>
+    <p>The accurate-timecode SRT from segmented ASR — subtitles and copy pull-quotes both come from it.</p>
+  </div>
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="6" y="8" width="120" height="46" rx="8" fill="#fff" stroke="#C8922E" stroke-width="1.6"/><rect x="34" y="36" width="64" height="11" rx="3" fill="#F3EEE5" stroke="#C8922E" stroke-width="1"/><circle cx="66" cy="20" r="7" fill="none" stroke="#C8922E" stroke-width="1.4" opacity=".6"/><path d="M30 50 L66 30 L102 50" fill="none" stroke="#C8922E" stroke-width="1.2" opacity=".4"/></svg>
+    <div class="sn">Final cut <span class="se">ep_final.mp4</span></div>
+    <p>Two-line CN/EN subtitles, PIL-rendered and burned in parallel — clean, no gap.</p>
+  </div>
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="10" y="12" width="26" height="38" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.5"/><rect x="42" y="16" width="20" height="30" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.3" opacity=".75"/><rect x="68" y="12" width="38" height="26" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.5"/><rect x="68" y="42" width="38" height="9" rx="3" fill="#fff" stroke="#B4502E" stroke-width="1.2" opacity=".75"/></svg>
+    <div class="sn">Covers <span class="se">cover_*.png</span></div>
+    <p>3:4 / 9:16 / 16:9 / 4:3, all four ratios in one pass, fit to each platform.</p>
+  </div>
+</div>
+<div class="variants">
+  <span class="vchip"><span class="vdot" style="background:#B4502E"></span>3:4 · Xiaohongshu / Channels thumb</span>
+  <span class="vchip"><span class="vdot" style="background:#C8922E"></span>9:16 · Douyin / Channels full</span>
+  <span class="vchip"><span class="vdot" style="background:#3E6B8C"></span>16:9 · YouTube / Bilibili</span>
+  <span class="vchip"><span class="vdot" style="background:#1f6f5c"></span>4:3 · compact landscape spare</span>
+</div>
+
+<h2><span class="dot"></span>Three QA gates · the anti-bug spine</h2>
+<p class="sub">A bad subtitle ships silently — ffmpeg overlay never validates timing. So every output is held by a gate.</p>
+<div class="arch">
+  <div class="archcdn"><b>Tools you provide</b><br>FFmpeg + Python/PIL + ASR / translation / Gemini Flash models</div>
+  <div class="archpipe"></div>
+  <div class="archfile">
+    <span class="ft">Three QA gates</span>
+    <div class="archrow">
+      <div class="archbox"><div class="bk">Gate 1 · after ASR</div><h4>Transcript check</h4><p>Each line ≤ 10s, end ≤ video length, no overlap, monotonic numbering.</p></div>
+      <div class="archbox"><div class="bk">Gate 2 · on translate</div><h4>Timecode align</h4><p>English subtitles force-aligned to source SRT timecodes, CN/EN one-to-one.</p></div>
+    </div>
+    <div class="archrow" style="margin-top:12px">
+      <div class="archbox"><div class="bk">Gate 3 · before burn-in</div><h4>Last backstop</h4><p>After parse_srt, before ffmpeg, re-check both tracks; failure means <code>sys.exit</code>.</p></div>
+      <div class="archbox"><div class="bk">Face firewall</div><h4>Three lines</h4><p>Forbidden-words list + three candidates per ratio + Gemini Flash likeness score.</p></div>
+    </div>
+  </div>
+  <div class="archnote">
+    <span class="anote">Any failure aborts</span>
+    <span class="anote">No bad timecode burned</span>
+    <span class="anote">Real face stays real</span>
+  </div>
+</div>
+<p class="note">TRAP: to tell whether a timecode's third field is seconds or milliseconds, use string length <code>len==3</code>, not the numeric test <code>&gt;=100</code> — Gemini's <code>"018"</code> has length 3 (ms) but its int is 18, which would be misread as seconds.</p>
+
+<h2><span class="dot"></span>Core features</h2>
+<div class="cards">
+  <div class="card"><h3>Segmented ASR · stretch-bug proof</h3><p>Integral ASR over 5 minutes stretches a short line to 30–50s and drifts past the video length. Running ≤ 3-min chunks keeps any single failure local.</p></div>
+  <div class="card"><h3>Subtitles via PIL, not libass</h3><p>libass's box alpha doesn't take, has no rounded corners, and leaves a gap between two CN/EN lines. PIL renders rounded semi-transparent PNGs, composited by ffmpeg overlay — one clean two-line pass.</p></div>
+  <div class="card"><h3>Parallel burn-in, ~11.5× faster</h3><p>Split into 5 segments at subtitle gaps, burn in parallel with <code>ProcessPoolExecutor</code>, then concat: 34 minutes serial → 3 minutes.</p></div>
+  <div class="card"><h3>Per-platform copy cheat sheet</h3><p>WeChat Channels 16-char title / Douyin hook-first / Xiaohongshu topics at the body's end — three field rules; one video never reuses one copy.</p></div>
+</div>
+
+<h2><span class="dot"></span>When to use</h2>
+<div class="two">
+  <div class="panel ok"><div class="pk">Good fit</div><h3>Long talking-head · bilingual overseas</h3>
+    <ul><li>Solo AI daily uploads, podcasts cut to video</li><li>5–20 minute talking-head long videos</li><li>Going overseas to YouTube as CN/EN bilingual</li></ul></div>
+  <div class="panel no"><div class="pk">Not for</div><h3>Shorts / comics / audio-only</h3>
+    <ul><li>Sub-one-minute shorts</li><li>Comic / animation (no real face to protect)</li><li>Audio-only podcasts (no frame to burn a cover onto)</li></ul></div>
+</div>
+
+<h2><span class="dot"></span>Quick start</h2>
+<div class="steps">
+  <div class="step"><div><h4>Install into your Claude Code skills directory</h4><pre>git clone https://github.com/xntj-ai/live-video-postprod.git ~/.claude/skills/live-video-postprod</pre></div></div>
+  <div class="step"><div><h4>Drop the video in chat and ask once</h4><p>e.g. "add burned-in subtitles, make the 4 covers, generate publish.html with per-platform copy, then ping me to review and post" — Claude Code picks this skill by its description and runs the stages in order.</p></div></div>
+  <div class="step"><div><h4>Review the cut and copy, then publish</h4><p>Look over the final cut, covers and <code>publish.html</code>. Or skip Claude Code entirely: paste the whole <code>SKILL.md</code> into any LLM and follow it by hand.</p></div></div>
+</div>
+
+<footer>
+  <span>live-video-postprod · MIT License · © <a href="https://xntj.tv">张拼拼 · XNTJ</a></span>
+  <span><a href="https://github.com/xntj-ai/live-video-postprod">GitHub</a> · <a href="https://github.com/xntj-ai/ppvi">ppvi design system</a> · <a href="https://xntj.tv/ep/live-ep0014/">EP0014</a> · <a href="./index.zh.html">中文</a></span>
+</footer>
+
+</div></body></html>

@@ -1,0 +1,235 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>live-video-postprod · 真人长视频后期生产线技能</title>
+<meta name="description" content="live-video-postprod 是一个 Claude Code / Agent 技能:录完真人长视频给一句话,自动跑完逐字稿 → 字幕订正 → 翻译 → 双语烧录 → 封面 → 发布文案整条后期生产线。切段 ASR、PIL 渲染、三道 QA 门、四比例封面、各平台文案速查。">
+<link rel="canonical" href="https://xntj-ai.github.io/live-video-postprod/index.zh.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://xntj-ai.github.io/live-video-postprod/index.zh.html">
+<link rel="alternate" hreflang="en" href="https://xntj-ai.github.io/live-video-postprod/">
+<link rel="alternate" hreflang="x-default" href="https://xntj-ai.github.io/live-video-postprod/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="live-video-postprod · 真人长视频后期生产线技能">
+<meta property="og:description" content="录完真人长视频给一句话,自动跑完逐字稿 → 字幕 → 封面 → 发布文案整条后期生产线。Claude Code / Agent 技能。">
+<meta property="og:locale" content="zh_CN">
+<style>
+:root{
+  --bg:#FAF8F4; --surf:#FFFFFF; --line:#ECE6DC; --line2:#E2DACB;
+  --ink:#2A2722; --ink2:#6B6356; --mut:#9A9082;
+  --gold:#C8922E; --gold2:#F0B24A; --jade:#1f6f5c; --terra:#B4502E; --blue:#3E6B8C;
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,system-ui,sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 28px 90px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:740;font-size:16px;letter-spacing:-.2px}
+.brand .tag{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--gold);
+  background:#FAF1DF;border:1px solid #EBD9B6;padding:2px 9px;border-radius:20px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:16px;font-size:13.5px;color:var(--ink2)}
+.nav .lang{color:var(--mut)} .nav .lang b{color:var(--ink)}
+
+/* hero */
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--gold);font-weight:700;text-transform:uppercase}
+h1{font-size:38px;line-height:1.18;letter-spacing:-.6px;margin:14px 0 12px;font-weight:790}
+.lead{color:var(--ink2);font-size:17px;max-width:760px;margin:0}
+.intro{color:var(--ink2);font-size:15.5px;max-width:800px;margin:18px 0 0}
+
+h2{font-size:23px;letter-spacing:-.3px;margin:62px 0 6px;font-weight:730;display:flex;align-items:center;gap:11px}
+h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+.sub{color:var(--ink2);font-size:14.5px;margin:0 0 4px}
+.note{color:var(--mut);font-size:13px;margin-top:12px;line-height:1.6}
+b{font-weight:680}
+code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+  background:#F3EEE5;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--terra)}
+
+/* pipeline flow */
+.flow{display:flex;align-items:stretch;gap:10px;margin-top:26px;flex-wrap:wrap}
+.fstep{flex:1;min-width:158px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 17px;position:relative;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.fstep .fk{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.fstep h4{margin:8px 0 6px;font-size:15.5px;font-weight:730;letter-spacing:-.2px}
+.fstep p{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
+.fstep.fin{border-color:#E6C98A;background:linear-gradient(180deg,#FFFDF8,#FFF)}
+.fstep.fin .fk{color:var(--gold)}
+.farr{display:flex;align-items:center;color:#CDB892;font-size:22px;font-weight:400;flex:none;padding:0 2px}
+@media(max-width:720px){.farr{transform:rotate(90deg);align-self:center;padding:3px 0}.fstep{min-width:100%}.flow{flex-direction:column}}
+
+/* shapes */
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.shape{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px 18px;text-align:center;
+  box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.shape svg{display:block;margin:0 auto 14px}
+.shape .sn{font-size:15px;font-weight:730} .shape .se{font-size:12.5px;color:var(--mut);letter-spacing:.5px}
+.shape p{margin:8px 0 0;font-size:13px;color:var(--ink2);line-height:1.55}
+.variants{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.vchip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);
+  background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.vdot{width:10px;height:10px;border-radius:50%;flex:none}
+@media(max-width:720px){.shapes{grid-template-columns:1fr}}
+
+/* architecture */
+.arch{margin-top:24px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;
+  box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.archcdn{max-width:360px;margin:0 auto;text-align:center;border:1px dashed var(--line2);border-radius:12px;
+  padding:11px 14px;font-size:13px;color:var(--ink2);background:#FBF8F2}
+.archcdn b{color:var(--ink)}
+.archpipe{width:1px;height:26px;background:var(--line2);margin:0 auto;position:relative}
+.archpipe::after{content:"▼";position:absolute;left:-6px;bottom:-4px;color:#CDB892;font-size:11px}
+.archfile{border:1.5px solid var(--gold);border-radius:14px;padding:8px 8px 14px;background:#FFFDF8;max-width:560px;margin:0 auto;position:relative}
+.archfile .ft{display:inline-block;font-size:12px;font-weight:720;color:var(--gold);background:#FFFDF8;
+  padding:0 10px;position:relative;top:-18px;left:8px;letter-spacing:.3px}
+.archrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-6px;padding:0 8px}
+.archbox{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.archbox .bk{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.archbox h4{margin:5px 0 4px;font-size:14px;font-weight:720} .archbox p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.archnote{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.anote{font-size:12.5px;color:var(--jade);background:#E3EFE9;border:1px solid #CDE5DB;border-radius:20px;padding:4px 13px;font-weight:600}
+@media(max-width:720px){.archrow{grid-template-columns:1fr}}
+
+/* feature cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
+.card h3{margin:0 0 8px;font-size:16.5px;font-weight:730;letter-spacing:-.2px}
+.card p{margin:0;color:var(--ink2);font-size:14px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+
+/* two panels */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px;align-items:start}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 1px 2px rgba(42,39,34,.03)}
+.panel .pk{font-size:11.5px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+.panel.ok .pk{color:var(--jade)} .panel.no .pk{color:var(--terra)}
+.panel h3{margin:6px 0 0;font-size:16px;font-weight:730}
+.panel ul{margin:12px 0 0;padding-left:18px;color:var(--ink2);font-size:14px} .panel li{margin:6px 0}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+
+/* quick start */
+.steps{counter-reset:s;margin-top:24px;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;background:var(--surf);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.step::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;
+  background:#FAF1DF;border:1px solid #EBD9B6;color:var(--gold);font-weight:760;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+.step>div{min-width:0} .step h4{margin:2px 0 4px;font-size:15px;font-weight:720} .step p{margin:0;font-size:13.5px;color:var(--ink2)}
+pre{background:#2A2722;color:#F3EEE5;border-radius:10px;padding:13px 15px;overflow-x:auto;font-size:12.5px;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;line-height:1.6;margin:8px 0 0}
+
+footer{margin-top:74px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:22px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink2)}
+</style></head><body><div class="wrap">
+
+<div class="topbar">
+  <div class="brand">live-video-postprod <span class="tag">Claude Code 技能</span></div>
+  <div class="nav">
+    <span class="lang"><b>中文</b> · <a href="./index.html">English</a></span>
+    <a href="https://github.com/xntj-ai/live-video-postprod">GitHub ↗</a>
+  </div>
+</div>
+
+<div class="kicker">真人长视频后期 · 一句话出片</div>
+<h1>录完讲完,<br>剩下的后期一句话交给它</h1>
+<p class="lead">live-video-postprod 是一个 Claude Code / Agent 技能。把一段 5–20 分钟的真人长视频拖进对话,它就按本技能的方法论<b>依次跑完四个环节</b>:逐字稿提取 → 字幕生产线 → 封面 → 发布文案,自动出齐烧录好的中英双语成片、四比例封面、各平台分发文案。</p>
+<p class="intro">它是一套<b>方法论,不是黑盒</b> —— <a href="https://github.com/xntj-ai/live-video-postprod/blob/main/SKILL.md">SKILL.md</a> 里的每条规则都对应一次真实踩过、再被工程化消化掉的坑。ASR 切段跑(防 stretch bug)、字幕走 PIL 不走 libass、封面卡真人脸相似度、发布文案按平台分套。三道 QA 门夹住脆弱的中段,并发烧录把串行 34 分钟压到 3 分钟。你只管录,讲完就等于做完。</p>
+
+<h2><span class="dot"></span>后期生产线</h2>
+<p class="sub">从素材到平台,一条线六个可见环节 —— 中间三步内部是一条连续的字幕生产线。</p>
+<div class="flow">
+  <div class="fstep"><div class="fk">01 · ASR</div><h4>切段 ASR</h4><p>音频切 ≤ 3 分钟独立转写,出准时间码,把 stretch bug 关在单段里。</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">02 · 订正</div><h4>字幕订正</h4><p>HOTWORDS 纠产品 / 模型名,<code>fix_srt</code> 修错字、断行、承接字。</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">03 · 翻译</div><h4>翻译对齐</h4><p>译成英文后用源时间码强制对齐,中英一对一不错位。</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">04 · 烧录</div><h4>双语烧录</h4><p>PIL 渲染圆角双行字幕,按字幕间隙切段并发烧录。</p></div>
+  <div class="farr">→</div>
+  <div class="fstep"><div class="fk">05 · 封面</div><h4>四比例封面</h4><p>badge + 主标 + 副标,3:4 / 9:16 / 16:9 / 4:3 一套配置出齐。</p></div>
+  <div class="farr">→</div>
+  <div class="fstep fin"><div class="fk">06 · 发布</div><h4>发布文案</h4><p>三平台字段速查,生成 <code>publish.html</code> 等你查阅发布。</p></div>
+</div>
+<p class="note">三道 QA 门夹住中段:Gate 1 在 ASR 后、Gate 2 在翻译对齐时、Gate 3 在烧录前 —— 任一失败即 abort,坏时间码绝不进入烧录。</p>
+
+<h2><span class="dot"></span>四步出什么</h2>
+<p class="sub">每一步的产物都是下一步的契约。</p>
+<div class="shapes">
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="6" y="10" width="120" height="42" rx="8" fill="#fff" stroke="#3E6B8C" stroke-width="1.6"/><line x1="20" y1="24" x2="112" y2="24" stroke="#3E6B8C" stroke-width="2" opacity=".5"/><line x1="20" y1="32" x2="92" y2="32" stroke="#3E6B8C" stroke-width="2" opacity=".5"/><line x1="20" y1="40" x2="104" y2="40" stroke="#3E6B8C" stroke-width="2" opacity=".5"/></svg>
+    <div class="sn">逐字稿 <span class="se">ep_zh_split.srt</span></div>
+    <p>切段 ASR 出的准时间码 SRT,字幕和文案金句都从它来。</p>
+  </div>
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="6" y="8" width="120" height="46" rx="8" fill="#fff" stroke="#C8922E" stroke-width="1.6"/><rect x="34" y="36" width="64" height="11" rx="3" fill="#F3EEE5" stroke="#C8922E" stroke-width="1"/><circle cx="66" cy="20" r="7" fill="none" stroke="#C8922E" stroke-width="1.4" opacity=".6"/><path d="M30 50 L66 30 L102 50" fill="none" stroke="#C8922E" stroke-width="1.2" opacity=".4"/></svg>
+    <div class="sn">成片 <span class="se">ep_final.mp4</span></div>
+    <p>中英双行字幕 PIL 渲染 + 并发烧录的成片,字幕干净无缝。</p>
+  </div>
+  <div class="shape">
+    <svg width="132" height="62" viewBox="0 0 132 62"><rect x="10" y="12" width="26" height="38" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.5"/><rect x="42" y="16" width="20" height="30" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.3" opacity=".75"/><rect x="68" y="12" width="38" height="26" rx="4" fill="#fff" stroke="#B4502E" stroke-width="1.5"/><rect x="68" y="42" width="38" height="9" rx="3" fill="#fff" stroke="#B4502E" stroke-width="1.2" opacity=".75"/></svg>
+    <div class="sn">封面 <span class="se">cover_*.png</span></div>
+    <p>3:4 / 9:16 / 16:9 / 4:3 四比例一次出齐,适配各平台。</p>
+  </div>
+</div>
+<div class="variants">
+  <span class="vchip"><span class="vdot" style="background:#B4502E"></span>3:4 · 小红书 / 视频号缩略</span>
+  <span class="vchip"><span class="vdot" style="background:#C8922E"></span>9:16 · 抖音 / 视频号全屏</span>
+  <span class="vchip"><span class="vdot" style="background:#3E6B8C"></span>16:9 · YouTube / B站</span>
+  <span class="vchip"><span class="vdot" style="background:#1f6f5c"></span>4:3 · 横版紧凑备用</span>
+</div>
+
+<h2><span class="dot"></span>三道 QA 门 · 防坑骨架</h2>
+<p class="sub">字幕 bug 会静默上线 —— ffmpeg overlay 从不校验时间码。所以每一段产出都被一道门把住。</p>
+<div class="arch">
+  <div class="archcdn"><b>你自备的工具</b><br>FFmpeg + Python/PIL + ASR / 翻译 / Gemini Flash 模型</div>
+  <div class="archpipe"></div>
+  <div class="archfile">
+    <span class="ft">三道 QA 门</span>
+    <div class="archrow">
+      <div class="archbox"><div class="bk">Gate 1 · ASR 后</div><h4>转写验证</h4><p>每条时长 ≤ 10s、end ≤ 视频时长、不重叠、编号递增。</p></div>
+      <div class="archbox"><div class="bk">Gate 2 · 翻译时</div><h4>时间码对齐</h4><p>英文字幕用源 SRT 时间码强制对齐,中英一对一。</p></div>
+    </div>
+    <div class="archrow" style="margin-top:12px">
+      <div class="archbox"><div class="bk">Gate 3 · 烧录前</div><h4>最后兜底</h4><p>parse_srt 后、ffmpeg 前对中英字幕再查一遍,失败即 <code>sys.exit</code>。</p></div>
+      <div class="archbox"><div class="bk">真人脸防火墙</div><h4>三道防线</h4><p>禁字列表 + 每比例 3 候选 + Gemini Flash 相似度评分。</p></div>
+    </div>
+  </div>
+  <div class="archnote">
+    <span class="anote">任一失败即 abort</span>
+    <span class="anote">坏时间码不进烧录</span>
+    <span class="anote">真人脸不被美化</span>
+  </div>
+</div>
+<p class="note">TRAP:<code>parse_ts</code> 判断第三段是秒还是毫秒,用字符串长度 <code>len==3</code> 而非数值 <code>&gt;=100</code> —— Gemini 输出的 <code>"018"</code> 长度是 3(毫秒)但 int 是 18,会被误判成秒。</p>
+
+<h2><span class="dot"></span>核心特性</h2>
+<div class="cards">
+  <div class="card"><h3>切段 ASR · 防 stretch bug</h3><p>整段 ASR 5 分钟以上会把短句拉成 30–50 秒、累积偏移顶出视频时长。切 ≤ 3 分钟独立跑,任何一段出错只影响那一段。</p></div>
+  <div class="card"><h3>字幕走 PIL 不走 libass</h3><p>libass 半透明 box alpha 不生效、无圆角、中英双行留缝。PIL 渲染圆角半透明 PNG 再 ffmpeg overlay,一次出齐干净双行。</p></div>
+  <div class="card"><h3>并发烧录提速 11.5×</h3><p>按字幕间隙均分 5 段,<code>ProcessPoolExecutor</code> 并发烧录再 concat 合并:串行 34 分钟 → 3 分钟。</p></div>
+  <div class="card"><h3>各平台文案速查</h3><p>视频号 16 字短标题 / 抖音钩子前置 / 小红书话题放正文末 —— 三套字段规则,同一视频不套同一份文案。</p></div>
+</div>
+
+<h2><span class="dot"></span>适用场景</h2>
+<div class="two">
+  <div class="panel ok"><div class="pk">适合</div><h3>真人长视频 · 中英双语出海</h3>
+    <ul><li>单人 AI 视频日更、播客转视频</li><li>5–20 分钟真人口播长视频</li><li>想做中英双语带去 YouTube 出海</li></ul></div>
+  <div class="panel no"><div class="pk">不适合</div><h3>短视频 / 漫画 / 纯音频</h3>
+    <ul><li>一分钟以内的短视频</li><li>漫画 / 动画类(没有真人脸要保护)</li><li>纯音频播客(无画面可烧录封面)</li></ul></div>
+</div>
+
+<h2><span class="dot"></span>快速开始</h2>
+<div class="steps">
+  <div class="step"><div><h4>装进 Claude Code 技能目录</h4><pre>git clone https://github.com/xntj-ai/live-video-postprod.git ~/.claude/skills/live-video-postprod</pre></div></div>
+  <div class="step"><div><h4>把视频拖进对话,一句话提出来</h4><p>比如「帮我加字幕烧录、做 4 比例封面、生成 publish.html 写各平台文案,完成后提示我查阅发布」,Claude Code 会按 description 选中本技能依次跑完。</p></div></div>
+  <div class="step"><div><h4>查阅成片与文案,确认发布</h4><p>成片、封面、<code>publish.html</code> 出齐后过一遍。也可不经 Claude Code:把 <code>SKILL.md</code> 全文粘进任意 LLM 照着手动跑。</p></div></div>
+</div>
+
+<footer>
+  <span>live-video-postprod · MIT License · © <a href="https://xntj.tv">张拼拼 · XNTJ</a></span>
+  <span><a href="https://github.com/xntj-ai/live-video-postprod">GitHub</a> · <a href="https://github.com/xntj-ai/ppvi">ppvi 设计体系</a> · <a href="https://xntj.tv/ep/live-ep0014/">EP0014</a> · <a href="./index.html">English</a></span>
+</footer>
+
+</div></body></html>
